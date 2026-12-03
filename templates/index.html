@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Software Trust &amp; Integrity Verification Lab</title>
+    <link rel="stylesheet" href="/static/style.css" />
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to workspace</a>
+    <header>
+      <div class="brand">
+        <span class="brandmark" aria-hidden="true">✓</span>Software Trust Lab
+      </div>
+      <span class="context">LOCAL WORKSPACE</span>
+    </header>
+    <div class="layout">
+      <aside>
+        <nav aria-label="Workspace">
+          <a href="#lab" data-page="lab">Verification lab</a
+          ><a href="#tree" data-page="tree">Merkle explorer</a
+          ><a href="#activity" data-page="activity">Activity history</a
+          ><a href="#reference" data-page="reference">Field guide</a>
+        </nav>
+        <div class="sidefoot">Software integrity<br />Teaching laboratory</div>
+      </aside>
+      <main id="main">
+        <div id="notice" role="status" aria-live="polite"></div>
+        <section id="lab" class="page">
+          <div class="intro">
+            <div>
+              <p class="eyebrow">VERIFICATION WORKSPACE</p>
+              <h1>Verification lab</h1>
+              <p>
+                Change what the download server publishes. Inspect what each
+                verifier can prove.
+              </p>
+            </div>
+            <button id="guideBtn" class="primary">Start guided demo →</button>
+          </div>
+          <section id="guide" class="panel guided" hidden>
+            <p class="eyebrow" id="guideStep"></p>
+            <h2 id="guideTitle"></h2>
+            <p id="guideBody"></p>
+            <div class="actions">
+              <button id="guideNext">Next step →</button
+              ><button id="guideStop" class="plain">End walkthrough</button>
+            </div>
+          </section>
+          <div class="workgrid">
+            <section class="panel">
+              <div class="panelhead">
+                <h2>Distribution scenario</h2>
+                <button id="reset" class="plain">Reset lab</button>
+              </div>
+              <label for="scenario">Select server state</label>
+              <div class="actions">
+                <select id="scenario">
+                  <option value="clean">Original release</option>
+                  <option value="artifact">Replace artifact only</option>
+                  <option value="checksum">
+                    Replace artifact and checksum
+                  </option>
+                  <option value="signature">
+                    Substitute attacker signature
+                  </option>
+                  <option value="key">Substitute advertised public key</option>
+                  <option value="replay">Replay an older release</option>
+                  <option value="compromise">
+                    Use compromised signing key
+                  </option></select
+                ><button id="apply">Apply</button>
+              </div>
+              <h3 id="scenarioTitle">Loading release…</h3>
+              <p id="scenarioDesc"></p>
+            </section>
+            <section class="panel distribution">
+              <p class="eyebrow">DISTRIBUTION SERVER</p>
+              <h2 id="release">Published release</h2>
+              <p>
+                Download the current bytes and inspect the metadata served
+                alongside them.
+              </p>
+              <div id="downloads" class="links"></div>
+            </section>
+          </div>
+          <section class="results">
+            <div class="panelhead">
+              <div>
+                <p class="eyebrow">SAME DOWNLOAD · THREE CHECKS</p>
+                <h2>Verification comparison</h2>
+              </div>
+              <button id="verify">Run verification ↻</button>
+            </div>
+            <div id="checks" class="cards"></div>
+            <div class="policy" id="policy"></div>
+            <details id="beforeAfter" hidden>
+              <summary>Compare before and after</summary>
+              <div id="delta" class="panel"></div>
+            </details>
+          </section>
+          <section class="panel">
+            <h2>Scenario report</h2>
+            <dl id="attackReport"></dl>
+            <details>
+              <summary>Inspect hashes and public keys</summary>
+              <dl id="raw"></dl>
+            </details>
+          </section>
+          <div class="workgrid">
+            <section class="panel">
+              <h2>Verify a local file</h2>
+              <p>
+                Compare an uploaded file against the current distribution
+                evidence. The lab reads its bytes without running it.
+              </p>
+              <form id="upload">
+                <label for="file">Sample file</label
+                ><input type="file" id="file" name="file" required /><button>
+                  Verify file
+                </button>
+              </form>
+              <div id="uploadResults" aria-live="polite"></div>
+            </section>
+            <section class="panel">
+              <h2>Live Sigstore signing</h2>
+              <p>
+                Use the configured demo identity to sign the original built-in
+                release. Public signing records the identity and signing event
+                in a public transparency log.
+              </p>
+              <label class="consent"
+                ><input id="consent" type="checkbox" /> I agree to public
+                signing.</label
+              ><button id="sign" disabled>Start live signing</button>
+              <div id="liveDetail" role="status"></div>
+            </section>
+          </div>
+        </section>
+        <section id="tree" class="page" hidden>
+          <p class="eyebrow">EDUCATIONAL EXPERIMENT</p>
+          <h1>Merkle explorer</h1>
+          <p>
+            Choose a leaf to trace its inclusion in a four-entry tree. This
+            example computes SHA-256 locally. The verification lab checks real
+            Rekor bundles separately.
+          </p>
+          <section class="panel">
+            <h2>Tree and inclusion path</h2>
+            <p>
+              Highlighted siblings supply the missing hashes needed to
+              reconstruct the root.
+            </p>
+            <div id="treeMap" aria-label="Merkle tree diagram"></div>
+            <label class="consent"
+              ><input type="checkbox" id="tamper" /> Change selected entry
+              before verifying the proof</label
+            >
+            <div class="policy" id="treeVerdict" role="status"></div>
+            <details>
+              <summary>Proof calculation and full hashes</summary>
+              <div id="proof"></div>
+            </details>
+          </section>
+          <section class="panel">
+            <h2>Checking append-only growth</h2>
+            <p>
+              An inclusion proof connects one entry to one root. A consistency
+              proof lets a monitor check that a later tree keeps every entry
+              from an earlier tree in its original order. A signed checkpoint
+              authenticates the log’s statement about its tree size and root.
+            </p>
+          </section>
+        </section>
+        <section id="activity" class="page" hidden>
+          <p class="eyebrow">WORKSPACE RECORD</p>
+          <h1>Activity history</h1>
+          <p>Review the events recorded by this local lab.</p>
+          <div id="history" class="panel"></div>
+        </section>
+        <section id="reference" class="page" hidden>
+          <p class="eyebrow">PRESENTER REFERENCE</p>
+          <h1>Field guide</h1>
+          <div class="panel">
+            <h2>What the checks establish</h2>
+            <dl>
+              <dt>SHA-256 checksum</dt>
+              <dd>
+                The downloaded bytes match the published digest. A website
+                operator can publish a checksum for any file.
+              </dd>
+              <dt>Ed25519 signature</dt>
+              <dd>
+                A signature links the bytes to the holder of the independently
+                trusted private signing key. The signer can still sign harmful
+                software.
+              </dd>
+              <dt>Sigstore bundle</dt>
+              <dd>
+                Cosign checks the artifact, Fulcio certificate and expected
+                identity, and evidence of Rekor log inclusion. Public records
+                help auditors investigate what was signed.
+              </dd>
+              <dt>Release freshness</dt>
+              <dd>
+                A separate policy can reject an older legitimate release even
+                when all cryptographic checks pass.
+              </dd>
+            </dl>
+          </div>
+          <div class="panel">
+            <h2>Reading the evidence</h2>
+            <p>
+              Open a verification card’s technical evidence to inspect the
+              underlying check. A missing tool, bundle, or trust configuration
+              leaves that check unresolved. Use the downloadable metadata and
+              the project README to reproduce the demonstration.
+            </p>
+          </div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
